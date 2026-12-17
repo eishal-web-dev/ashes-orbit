@@ -1,0 +1,5 @@
+# Ashes Orbit
+An independent, experimental astronomical-image screening application by Ashes Space Research. It is not a NASA or IASC product.
+Open dist/index.html in a browser or serve dist with any static HTTP server. No dependencies, accounts, external APIs or server are required. Import ordered frames with identical dimensions; image data stays in the browser. Export review decisions before closing/reloading. No persistence or multi-user collaboration is implemented.
+The included example is synthetic. The FITS reader supports uncompressed 2D primary images (BITPIX 8,16,32,-32,-64; BSCALE/BZERO). Unsupported FITS extensions/cubes/compressed files are rejected. Detection estimates optional integer translations within ±6 pixels, computes reference differences, estimates robust noise and reports local positive peaks with adjacent support. It does not yet associate candidates into tracks, perform calibration, calculate sky coordinates, match known objects, or use trained ML. Candidate peaks are not asteroid detections or discoveries.
+License: Apache-2.0. See LICENSE.
