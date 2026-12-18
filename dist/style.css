@@ -7,3 +7,4 @@
 .controls4{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .controls4 input{max-width:100%}
 .filter4 input{vertical-align:middle;accent-color:#63e4db}
+.orrery .paneltop{flex-wrap:wrap}.orrery select{max-width:100%;color:#cde3ed;background:#102037;border:1px solid #32445e;border-radius:8px;padding:9px}.orrery svg{display:block;width:100%;background:#071220;font:16px system-ui}.orbitPad{padding:18px;font-size:14px;line-height:1.6}.orbitPad small{color:#abc1d8}.orbitPad a,#survey{color:var(--accent)}.orbitSliders{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:14px 0}.orbitSliders input{width:100%;display:block;accent-color:#63e4db}

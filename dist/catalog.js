@@ -11,32 +11,49 @@ function pointAt(x=Math.floor(frames[current].w/2),y=Math.floor(frames[current].
  $('dec').value=p?p.dec.toFixed(7):''
  $('utc').value=epoch(f)
  $('skyInfo').textContent=f.synthetic?'Simulated pixels have no sky position. Try the catalog example separately.':
- label+' · frame '+(current+1)+' · pixel ('+x+', '+y+') · '+(p?(f.solution?'Guided TAN fit · '+f.solution.n+' stars · RMS '+f.solution.rms.toFixed(2)+' px':p.approx?'Approximate TAN coordinates only. DSS plate distortion omitted.':'TAN coordinates from FITS. Click the image to change position.'):'No supported WCS. Enter independent J2000 coordinates manually.')+(f.minutes?' Midpoint assumes 65 minutes of exposure.':f.header?.['DATE-OBS']&&!f.header?.EXPTIME&&!f.header?.['DATE-AVG']?' Start time only. Correct to midpoint.':'')
+ label+' · frame '+(current+1)+' · pixel ('+x+', '+y+') · '+(p?(f.solution?'TAN fit · '+f.solution.n+' stars · RMS '+f.solution.rms.toFixed(2)+' px':p.approx?'Approximate TAN coordinates only. DSS plate distortion omitted.':'TAN coordinates from FITS. Click the image to change position.'):'No supported WCS. Enter independent J2000 coordinates manually.')+(f.minutes?' Midpoint assumes 65 minutes of exposure.':f.header?.['DATE-OBS']&&!f.header?.EXPTIME&&!f.header?.['DATE-AVG']?' Start time only. Correct to midpoint.':'')
 }
-async function archive(isM13){
+async function archive(isM13,survey=false){
  archiveRequest?.abort()
  const controller=archiveRequest=new AbortController()
- const names=isM13?[1,2,3].map(i=>'M13_blue_000'+i+'.fits'):['HorseHead.fits']
+ const names=survey?surveyFiles:isM13?[1,2,3].map(i=>'M13_blue_000'+i+'.fits'):['HorseHead.fits']
  $('loading').textContent='Downloading FITS…'
  stop()
  try{
   const list=await Promise.all(names.map(async name=>{
-   const url='https://raw.githubusercontent.com/astropy/astropy-data/gh-pages/tutorials/FITS-images/'+name
+   const url=survey?'https://raw.githubusercontent.com/heyJatin/Astro.py/main/demo_fits/'+name:'https://raw.githubusercontent.com/astropy/astropy-data/gh-pages/tutorials/FITS-images/'+name
    const response=await fetch(url,{signal:controller.signal})
    if(!response.ok)throw Error('HTTP '+response.status)
-   return {...O.fits(await response.arrayBuffer(),name),archive:url,minutes:isM13?null:65}
+   return {...O.fits(await response.arrayBuffer(),name),archive:url,minutes:isM13||survey?null:65}
   }))
   if(controller.signal.aborted)return
+  if(survey){
+   for(const [i,f] of list.entries()){
+    $('loading').textContent='Matching Gaia stars · frame '+(i+1)+' / 4'
+    await new Promise(resolve=>setTimeout(resolve,35))
+    if(controller.signal.aborted)return
+    f.solution={...solveField(f,psStars,position,refine),source:'Gaia DR3 · Pan-STARRS'}
+   }
+  }
   archiveRequest=null
   setSession(list,false)
+  if(survey){
+   $('suppress').checked=true;$('observer').value='F51';$('align').checked=true
+   $('threshold').value=5;$('threshold').oninput()
+   $('sessionName').textContent='Pan-STARRS 1 · asteroid field'
+   $('sessionMeta').textContent='19 Nov 2020 · Gaia coordinates · F51 · run detection and inspect T01'
+   $('dataBadge').textContent='ARCHIVE FITS'
+   return
+  }
   $('sessionName').textContent=isM13?'Messier 13 · blue band':'Horsehead Nebula · DSS'
   $('sessionMeta').textContent=isM13?'3 exposures · 5 May 2013 · pixel comparison only':'1 exposure · 22 Dec 1990 · click the image for RA and Dec'
   $('dataBadge').textContent='ARCHIVE FITS'
   $('loading').textContent=''
  }catch(err){
-  if(!controller.signal.aborted)$('loading').textContent='Archive unavailable. Download the FITS files from the archive link and import locally.'
+  if(!controller.signal.aborted)$('loading').textContent=survey?'Survey load or calibration failed. '+err.message:'Archive unavailable. Download the FITS files from the archive link and import locally.'
  }finally{if(controller===archiveRequest)$('loading').textContent=controller.signal.aborted?'':$('loading').textContent}
 }
+$('survey').onclick=()=>archive(false,true)
 $('m13').onclick=()=>archive(true)
 $('horse').onclick=()=>archive(false)
 function pixel(e){
@@ -98,16 +115,19 @@ function applyFit(f,solution){
  rebuild();draw();table();pointAt()
  $('fitStatus').textContent=solution?'Frame '+(current+1)+' · '+solution.n+' stars · RMS '+solution.rms.toFixed(2)+' px. Fit residual only. Verify independently.':'Original header restored.'
 }
-$('solve').onclick=async()=>{
+async function calibrate(patterns){
  stop()
  const f=frames[current],file=$('stars').files[0]
  try{
-  if(!file&&f.name!=='HorseHead.fits')throw Error('Choose a star CSV or load the Horsehead FITS example.')
+  const survey=surveyFiles.includes(f.name)
+  if(!file&&!survey&&f.name!=='HorseHead.fits')throw Error('Choose a star CSV for the image field.')
   if(file?.size>2000000)throw Error('Use a CSV smaller than 2 MB.')
-  const csv=file?await file.text():horseStars
+  const csv=file?await file.text():survey?psStars:horseStars
   if(f!==frames[current])return
-  applyFit(f,{...refine(f,csv,position),source:file?.name||'Gaia DR3 Horsehead'})
+  applyFit(f,{...(patterns?solveField(f,csv,position,refine):refine(f,csv,position)),source:file?.name||(survey?'Gaia DR3 Pan-STARRS':'Gaia DR3 Horsehead')})
  }catch(e){$('fitStatus').textContent=e.message}
 }
+$('patterns').onclick=()=>calibrate(true)
+$('solve').onclick=()=>calibrate(false)
 $('restore').onclick=()=>{stop();applyFit(frames[current],null)}
 setSession(frames,true)

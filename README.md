@@ -1,8 +1,24 @@
-# Ashes Orbit 0.4
+# Ashes Orbit 0.5
 
 [Open the observation lab](https://eishal-web-dev.github.io/ashes-orbit/) · [Astropy archive](https://github.com/astropy/astropy-data/tree/gh-pages/tutorials/FITS-images) · [SkyBoT API](https://ssp.imcce.fr/webservices/skybot/api/conesearch/)
 
 Ashes Space Research's independent browser tool for screening astronomical images. No NASA or IASC affiliation. Open dist/index.html locally or serve dist with a static HTTP server. No build or account required.
+
+## Follow a known asteroid in version 0.5
+
+Select **Pan-STARRS · 4 exposures** in the observation lab. The app downloads 47 MB of [Pan-STARRS 1 FITS exposures hosted by heyJatin/Astro.py](https://github.com/heyJatin/Astro.py/tree/main/demo_fits) from 19 November 2020. The original files stay with the host. The first load and analysis can take several seconds on a desktop.
+
+1. Wait for all four frames to match Gaia stars. Choose **Run motion detection** with the preset 5 sigma threshold, registration and stationary-star suppression.
+2. Under **Motion tracks**, inspect the four positions of T01. Check the UTC midpoints and observatory code F51. **Match endpoints** queries SkyBoT for predictions at both ends. A shared prediction is evidence for a possible identification. T02 is left unclassified.
+3. Scroll to **Orbit explorer**. Move the time and tilt sliders to explore 64254 (2001 TX168) and five other objects. The fixed JPL elements are independent of the measured tracks.
+
+### Repeat the telescope image test
+
+Download the four o9172g*.fits files from the linked directory with their original names. Run `node check-survey.js /path/to/files`. This deliberately removes all headers during coordinate solving. It keeps the observation times for tracking. The four fits used 32, 28, 39 and 38 reference stars with 0.46–0.65 pixel in-sample RMS. The test recovered two four-position paths. One path agreed within 0.54 and 0.36 arcseconds of the first and last [SkyBoT](https://ssp.imcce.fr/webservices/skybot/api/conesearch/) predictions for 64254 at F51 on 2020-11-19 at 12:46:17.390 and 13:40:50.588 UTC. The test stores those two predictions and checks a two-arcsecond tolerance offline. Catalog predictions can change. A single field cannot establish overall sensitivity or a false-positive rate.
+
+- **Four-frame screening** finds local maxima after a 5×5 box average. Its threshold uses the smoothed background and half the 16th–84th percentile spread. A peak is suppressed if at least two other registered images are bright at a common pixel within a three-pixel neighborhood. At most 30 peaks per frame survive. Slow objects, crowded regions, changes in seeing and image shifts beyond six pixels can cause errors. The displayed difference image and shape score still use pairwise subtraction.
+- **Solve from patterns** matches triangle side ratios in the brightest 55 image peaks against up to 60 field stars and checks both image parities before fitting a TAN projection. No WCS or initial pixel scale is needed. A reference catalog covering the same small field is required. There is no all-sky index. Use a CSV sorted by increasing magnitude with RA and Dec in degrees in the first two columns. The built-in survey field uses 100 Gaia DR3 stars from a 0.13° cone at (71.5108°, 19.5794°). The solver is designed for similar scales on both axes. Verify the fit independently.
+- **Orbit explorer** uses [JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) full-precision elements at their supplied epochs, advances mean anomaly with mean motion and solves Kepler’s equation. The view is heliocentric and uses the ecliptic plane. Dashed rings show distance in astronomical units. No perturbations, light-time or observer projection are included. Dates are approximate model dates. Use an ephemeris for pointing.
 
 ## Try three separate checks
 

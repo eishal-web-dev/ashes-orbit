@@ -45,3 +45,10 @@ spike[40]=1
 assert.ok(scorePatch(shapeFeatures(spike,9,9,4,4),model)<.5)
 assert.equal(shapeFeatures(spike,9,9,1,1),null)
 console.log('Passed shape screening checks')
+const {orbitalPoint}=require('./dist/orbits')
+for(const el of require('./dist/objects').elementsDB){
+ const start=orbitalPoint(el,0),end=orbitalPoint(el,360/el.n)
+ assert.ok(Math.hypot(...start.map((v,k)=>v-end[k]))<1e-8)
+ assert.ok(Math.abs(Math.hypot(...orbitalPoint(el,-el.ma/el.n))-el.a*(1-el.e))<1e-8)
+}
+console.log('Passed orbit closure and perihelion checks')
