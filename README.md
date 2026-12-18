@@ -1,15 +1,24 @@
-# Ashes Orbit 0.5
+# Ashes Orbit 0.6
 
 [Open the observation lab](https://eishal-web-dev.github.io/ashes-orbit/) · [Astropy archive](https://github.com/astropy/astropy-data/tree/gh-pages/tutorials/FITS-images) · [SkyBoT API](https://ssp.imcce.fr/webservices/skybot/api/conesearch/)
 
 Ashes Space Research's independent browser tool for screening astronomical images. No NASA or IASC affiliation. Open dist/index.html locally or serve dist with a static HTTP server. No build or account required.
 
-## Follow a known asteroid in version 0.5
+## Review tools in 0.6
+
+- **All-position matching.** An object must appear inside the specified radius at every exposure. Candidates are joined by number or, if unnumbered, name, then sorted by RMS angular separation. Several candidates may qualify. A positional match is preliminary. No match cannot establish a discovery.
+- **Reference test.** The SkyBoT snapshot in `dist/match.js` uses the [IMCCE cone search](https://ssp.imcce.fr/webservices/skybot/api/conesearch/) with F51, 490″ radius at RA 71.5108°, Dec 19.5794°, asteroid filter 100 and uncertainty filter 120″ at each 2020-11-19 UTC midpoint. It is applied only for the built-in Pan-STARRS data where the query cones fit inside the cached field. T01 matches (64254) 2001 TX168 at 0.46″ RMS. T02 matches (351338) 2004 XR163 at 0.28″ RMS. These are residuals against the saved predictions. Live results may vary.
+- **Review order.** Scores out of 100 combine 45 points times the fraction of frames covered, 40 times max(0, 1 − RMS in pixels / 1.2), and 15 for increasing UTC estimates. This heuristic prioritizes coherent paths for inspection. It is independent of catalog identity and does not estimate discovery probability.
+- **Sky map.** Select a track to fit it to the view. Choose a point or frame button to read RA, Dec and UTC, then inspect the image. The local east-left projection uses wrapped RA differences scaled by cosine of the reference declination. Only calibrated tracks appear. Use for small fields away from the poles.
+- **Observation report.** Download standalone HTML from Motion tracks or Research reports. Open it locally and print or save as PDF. It includes settings, frame provenance, calibration, observations, candidate comparisons and unlinked peaks. No report is submitted.
+
+
+## Follow two known asteroids in version 0.6
 
 Select **Pan-STARRS · 4 exposures** in the observation lab. The app downloads 47 MB of [Pan-STARRS 1 FITS exposures hosted by heyJatin/Astro.py](https://github.com/heyJatin/Astro.py/tree/main/demo_fits) from 19 November 2020. The original files stay with the host. The first load and analysis can take several seconds on a desktop.
 
 1. Wait for all four frames to match Gaia stars. Choose **Run motion detection** with the preset 5 sigma threshold, registration and stationary-star suppression.
-2. Under **Motion tracks**, inspect the four positions of T01. Check the UTC midpoints and observatory code F51. **Match endpoints** queries SkyBoT for predictions at both ends. A shared prediction is evidence for a possible identification. T02 is left unclassified.
+2. Under **Motion tracks**, inspect T01 and T02. The app automatically compares all measured positions to a saved SkyBoT field for the four exposures. Check UTC and F51 before requesting a live update.
 3. Scroll to **Orbit explorer**. Move the time and tilt sliders to explore 64254 (2001 TX168) and five other objects. The fixed JPL elements are independent of the measured tracks.
 
 ### Repeat the telescope image test
@@ -38,11 +47,11 @@ Run the offline checks with Node.js using `node test.js`. Apache-2.0 license for
 
 ## Motion tracks in 0.3
 
-Run motion detection on the four-frame simulation to see six peaks form two three-position paths. With exactly three exposures the reference frame is also searched against the last, so all three can contribute. Longer sequences use the first image only as reference. Frame buttons inspect the original peaks. Rejection excludes a peak, recomputes all tracks and clears earlier endpoint comparisons. Export review before rerunning or leaving.
+Run motion detection on the four-frame simulation to see six peaks form two three-position paths. With exactly three exposures the reference frame is also searched against the last, so all three can contribute. In standard mode longer sequences use the first image only as reference. Frame buttons inspect the original peaks. Rejection excludes a peak, recomputes all tracks and clears earlier live comparisons. Export review before rerunning or leaving.
 
 The linker subtracts translation offsets, fits constant velocity in display pixels and uses elapsed seconds when every timestamp increases. Otherwise it assumes equal frame spacing and reports pixels per frame. Seeds span 1–120 pixels in consecutive frames. Extension requires a detection within 2.5 pixels of the prediction. Tracks need three consecutive positions, at least 3 pixels total displacement and RMS residual at most 1.2 pixels. Longer tracks then smaller residuals take priority when detections overlap. Crossings, missing detections, curved paths, saturation and registration errors can cause misses or false tracks.
 
-For time-ordered, coordinate-calibrated tracks, verify header times, observatory and radius before pressing Match endpoints. This sends the first and last sky positions and their header-derived times to SkyBoT, independently of manually edited RA/Dec/time fields. It lists shared predictions by number or name. It does not verify intermediate positions or establish identity. Session JSON and the text review include successful endpoint comparisons.
+For calibrated tracks with increasing timestamps, check the header times, observatory and radius before using **Match live** for one track or **Match all tracks** for the eligible set. Each request sends one measured sky position, header-derived time, observatory and radius to SkyBoT. Editing the manual search coordinates or time does not change track measurements. Stop cancels pending requests. Failed checks retain prior results with their original source label. Rebuilding tracks clears live comparisons.
 
 ### Reproducible injection check
 

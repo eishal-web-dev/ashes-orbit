@@ -52,3 +52,15 @@ for(const el of require('./dist/objects').elementsDB){
  assert.ok(Math.abs(Math.hypot(...orbitalPoint(el,-el.ma/el.n))-el.a*(1-el.e))<1e-8)
 }
 console.log('Passed orbit closure and perihelion checks')
+const {priority,projectField,allPositions,separation}=require('./dist/match')
+const candidate=(Num,d)=>({Num,Name:'test '+Num,'d (arcsec)':d})
+const groups=[[candidate(1,3),candidate(2,1)],[candidate(1,4)],[candidate(1,2),candidate(2,0)]]
+assert.deepEqual(allPositions(groups,5).map(m=>m.number),[1])
+assert.deepEqual(allPositions(groups,3),[])
+assert.throws(()=>allPositions([[{}]],5))
+assert.equal(priority({points:[1,2,3],rms:0,timed:true},3),100)
+const pair=[{ra:359.999,dec:0},{ra:.001,dec:0}]
+assert.ok(Math.abs(separation(...pair)-7.2)<.001)
+const {xy}=projectField(pair)
+assert.ok(xy[0].x>xy[1].x)
+console.log('Passed all-frame match, priority and RA wrap checks')

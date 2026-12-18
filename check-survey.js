@@ -22,3 +22,16 @@ assert.ok(tracks.some(t=>t.points.length===4&&ref.every(([ra,dec],i)=>{
  console.log(err,'arcsec from prediction')
  return err<2
 })))
+const {snapshot}=require('./dist/match')
+assert.equal(tracks.length,2)
+for(const [i,t] of tracks.entries()){
+ const obs=t.points.map(p=>{
+  const c=candidates.find(c=>c.id===p.id)
+  return {utcEstimate:epoch(frames[p.frame]),sky:position(frames[p.frame],c.x,c.y)}
+ })
+ const matches=snapshot(obs,30)
+ console.log(t.id,matches)
+ assert.equal(matches[0].number,[64254,351338][i])
+ assert.equal(matches[0].offsets.length,4)
+ assert.ok(matches[0].offsets.every(d=>d<1))
+}

@@ -8,3 +8,11 @@
 .controls4 input{max-width:100%}
 .filter4 input{vertical-align:middle;accent-color:#63e4db}
 .orrery .paneltop{flex-wrap:wrap}.orrery select{max-width:100%;color:#cde3ed;background:#102037;border:1px solid #32445e;border-radius:8px;padding:9px}.orrery svg{display:block;width:100%;background:#071220;font:16px system-ui}.orbitPad{padding:18px;font-size:14px;line-height:1.6}.orbitPad small{color:#abc1d8}.orbitPad a,#survey{color:var(--accent)}.orbitSliders{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:14px 0}.orbitSliders input{width:100%;display:block;accent-color:#63e4db}
+
+.batch,#readout,#plot .steps{padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:#b8cddd}
+.batch,#readout{border-top:1px solid var(--line)}
+#plot svg{width:100%;display:block;background-color:#081426;background-image:linear-gradient(#23395266 1px,transparent 1px),linear-gradient(90deg,#23395266 1px,transparent 1px);background-size:5% 11.5625%;fill:#bedbe7;font:14px system-ui}
+#plot circle{cursor:pointer}#plot circle:hover{stroke-width:4px}
+#mapChoice{color:#dcfaff;background:#142a41;border:1px solid #415871;border-radius:8px;padding:8px}
+#cancelMatch[hidden],#atlas[hidden]{display:none}
+#paper:disabled,#batch:disabled{opacity:.48;cursor:default}.match{overflow-wrap:anywhere;line-height:1.65}
