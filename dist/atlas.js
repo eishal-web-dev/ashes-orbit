@@ -40,18 +40,20 @@ async function matchTracks(list){
     }
     if(control.signal.aborted)break
     const matches=allPositions(groups,radius)
+    t.lookupFailed=false
     t.catalog={source:'SkyBoT live',code,radius,matches,checkedAt:new Date().toISOString()}
     out.textContent=matchText(t)
     checked++
    }catch{
     if(control.signal.aborted)break
+    t.lookupFailed=true
     failed++
     out.textContent='Live check failed. '+matchText(t)
    }
   }
  }finally{
   if(trackLookup===control){
-   trackLookup=null;busy(false)
+   trackLookup=null;busy(false);updateResearch()
    status.textContent=(control.signal.aborted?'Stopped · ':'')+checked+' checked · '+failed+' failed · '+list.length+' requested · MPC '+code+' · '+radius+'″'
   }
  }
@@ -97,16 +99,16 @@ $('plot').addEventListener('click',e=>{
 function observationReport(){
  const esc=escapeHtml
  const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- const row=c=>[c.id,c.frame+1,c.utcEstimate||'—',c.x,c.y,c.sky?.ra.toFixed(7),c.sky?.dec.toFixed(7),c.snr.toFixed(2),c.status]
- const fields=['ID','Frame','UTC estimate','X','Y','RA (°)','Dec (°)','Peak / noise','Review']
+ const row=c=>[c.id,c.frame+1,c.utcEstimate||'—',c.x,c.y,c.sky?.ra.toFixed(7),c.sky?.dec.toFixed(7),c.snr.toFixed(2),c.source?.toFixed(3),c.status]
+ const fields=['ID','Frame','UTC estimate','X','Y','RA (°)','Dec (°)','Peak / noise','Source','Review']
  const origin=synthetic?'SIMULATED DATA':frames[0].archive?'PUBLIC ARCHIVE':'LOCAL IMAGES'
  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ashes Orbit | Observation report</title><style>body{max-width:1050px;margin:4% auto;padding:0 20px;color:#163149;font:15px/1.55 system-ui}small,h2{color:#096661}h1{border-bottom:3px solid #097970}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px;text-align:left;border-bottom:1px solid #bccbd4;overflow-wrap:anywhere}th{background:#edf6f5}section,tr{break-inside:avoid}@media print{body{padding:0;font-size:10pt}table{font-size:8pt}@page{size:landscape}}</style><body>'+
- '<small>ASHES ORBIT 0.6 · '+origin+' · '+new Date().toISOString()+'</small><h1>Observation report</h1>'+
+ '<small>ASHES ORBIT 0.7 · '+origin+' · '+new Date().toISOString()+'</small><h1>Observation report</h1>'+
  '<p>'+frames.length+' frames · '+candidates.length+' peaks · '+tracks.length+' tracks. Preliminary review only. Catalog coincidences do not confirm identity or discovery.</p>'+
  '<p>Threshold '+scanSettings.sigma+' σ · registration '+scanSettings.align+' · stationary-star suppression '+scanSettings.suppress+'. Display pixels start at the upper left, zero-based. Times are header estimates. Verify timing and astrometry before use.</p>'+
  table(['Frame','Source','UTC estimate','Shift (px)','Sky calibration'],frames.map((f,i)=>[i+1,f.archive||f.name,epoch(f)||'—',shifts[i].dx+', '+shifts[i].dy,f.solution?f.solution.source+' · '+f.solution.n+' stars · '+f.solution.rms.toFixed(2)+' px RMS':position(f,f.w>>1,f.h>>1)?'TAN header':'Unavailable']))+
  '<h2>Tracks in review order</h2><p>Priority combines coverage (45%), linear fit (40%) and increasing timestamps (15%). It is a review aid. Catalog offsets follow frame order.</p>'+
- tracks.map(t=>'<section><h3>'+t.id+' · '+t.priority+'/100 · '+t.speed.toFixed(4)+' '+t.unit+' · fit RMS '+t.rms.toFixed(3)+' px</h3><p>'+esc(matchText(t))+' '+esc(t.catalog?.checkedAt||'')+'</p>'+table(fields,t.points.map(p=>row(pointFor(p))))+'</section>').join('')+
+ tracks.map(t=>'<section><h3>'+t.id+' · '+esc(t.screen)+' · '+t.priority+'/100 · '+t.speed.toFixed(4)+' '+t.unit+' · fit RMS '+t.rms.toFixed(3)+' px</h3><p>'+esc(matchText(t))+' '+esc(t.catalog?.checkedAt||'')+'</p>'+table(fields,t.points.map(p=>row(pointFor(p))))+'</section>').join('')+
  '<h2>Unlinked peaks</h2>'+table(fields,candidates.filter(c=>!c.track).map(row))+'</body></html>'
 }
 $('paper').onclick=()=>download('ashes-orbit-observations.html',observationReport(),'text/html')

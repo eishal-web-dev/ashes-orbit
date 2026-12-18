@@ -79,7 +79,7 @@ sky.onclick=e=>{
 $('example').onclick=()=>{
  stop();clearSearch()
  $('ra').value='245.0508175';$('dec').value='-19.9817206'
- $('utc').value='2020-05-31T00:00';$('observer').value='500';$('radius').value=30
+ $('utc').value='2020-05-31T00:00';$('observer').value='500';$('radius').value=30;updateResearch()
  $('skyInfo').textContent='Independent catalog example · expected object 2013 PW139. This position is unrelated to the displayed image.'
 }
 $('cone').oninput=()=>{clearSearch();$('skyInfo').textContent='Edited query · verify J2000 coordinates, UTC and MPC code.'}

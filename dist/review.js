@@ -28,11 +28,11 @@ function renderTracks(){
  $('batch').disabled=!tracks.some(eligibleTrack)
  $('trackRows').innerHTML=tracks.length?tracks.map((t,i)=>{
   const eligible=t.timed&&t.points.every(p=>pointFor(p).sky)
-  return '<div class="trajectory"><div><strong style="color:'+palette[i%4]+'">'+t.id+'</strong> · Priority '+t.priority+'/100 · '+t.points.length+' positions · '+t.speed.toFixed(3)+' '+t.unit+' · RMS '+t.rms.toFixed(2)+' px<div class="muted">'+(t.timed?'Elapsed time':'Assumes equal intervals')+' · '+(eligible?'Check UTC and MPC code below before matching.':'Matching needs sky coordinates and increasing UTC times.')+'</div></div><div class="steps">'+t.points.map(p=>'<button class="ghost" data-focus="'+p.id+'">Frame '+(p.frame+1)+'</button>').join('')+'</div>'+(eligible?'<button class="ghost" data-match="'+t.id+'">Match live</button>':'')+'<div class="match" id="result'+t.id+'"></div></div>'
+  return '<div class="trajectory"><div><strong style="color:'+palette[i%4]+'">'+t.id+'</strong> · <b id="stage'+t.id+'"></b> · Priority '+t.priority+'/100 · '+t.points.length+' positions · '+t.speed.toFixed(3)+' '+t.unit+' · RMS '+t.rms.toFixed(2)+' px<div class="muted">'+(t.timed?'Elapsed time':'Assumes equal intervals')+' · '+(eligible?'Check UTC and MPC code below before matching.':'Matching needs sky coordinates and increasing UTC times.')+'</div></div><div class="steps">'+t.points.map(p=>'<button class="ghost" data-focus="'+p.id+'">Frame '+(p.frame+1)+'</button>').join('')+'</div>'+(eligible?'<button class="ghost" data-match="'+t.id+'">Match live</button>':'')+'<div class="match" id="result'+t.id+'"></div></div>'
  }).join(''):'<div class="empty">'+(!scanDone?'Run motion detection to link positions across three or more frames.':frames.length<3?'Import at least three exposures for tracking.':'No consistent paths met the motion criteria.')+'</div>'
  for(const t of tracks)$('result'+t.id).textContent=matchText(t)
  $('batchInfo').textContent=tracks.some(eligibleTrack)?'Live checks send positions and times to SkyBoT. Verify MPC code and radius below.':'Matching requires timed tracks with sky coordinates.'
- refreshMap()
+ refreshMap();updateResearch();resetAdes()
 }
 function paths(){
  if(!$('showTracks').checked)return
@@ -54,8 +54,8 @@ function paths(){
 }
 $('showTracks').onchange=draw
 $('trackReport').onclick=()=>{
- const rows=['Ashes Orbit 0.6 | Observation review',new Date().toISOString(),synthetic?'SIMULATION':frames[0].archive?'ARCHIVE FITS':'LOCAL IMAGES','Preliminary screening only. No verified identities or discoveries.','Threshold '+scanSettings.sigma+' sigma | stationary-star suppression '+!!scanSettings.suppress+' | translation estimation '+scanSettings.align,'Coordinates use zero-based display pixels. Velocities use registered pixels with positive Y downward.','',...frames.map((f,i)=>[i+1,f.name,epoch(f)||'UTC unavailable',JSON.stringify(shifts[i]),f.archive||'',f.solution?JSON.stringify(f.solution):''].join(' | ')),'',tracks.length+' tracks, '+candidates.length+' peaks']
- for(const t of tracks)rows.push(t.id+' | priority '+t.priority+' | '+t.points.map(p=>p.id).join(' → ')+' | vx '+t.vx.toFixed(4)+' vy '+t.vy.toFixed(4)+' '+t.unit+' | RMS '+t.rms.toFixed(3)+' px',t.catalog?'SkyBoT comparison '+JSON.stringify(t.catalog):'Catalog comparison unavailable or not run')
+ const rows=['Ashes Orbit 0.7 | Observation review',new Date().toISOString(),synthetic?'SIMULATION':frames[0].archive?'ARCHIVE FITS':'LOCAL IMAGES','Preliminary screening only. No verified identities or discoveries.','Threshold '+scanSettings.sigma+' sigma | stationary-star suppression '+!!scanSettings.suppress+' | translation estimation '+scanSettings.align,'Coordinates use zero-based display pixels. Velocities use registered pixels with positive Y downward.','',...frames.map((f,i)=>[i+1,f.name,epoch(f)||'UTC unavailable',JSON.stringify(shifts[i]),f.archive||'',f.solution?JSON.stringify(f.solution):''].join(' | ')),'',tracks.length+' tracks, '+candidates.length+' peaks']
+ for(const t of tracks)rows.push(t.id+' | '+t.screen+' | priority '+t.priority+' | '+t.points.map(p=>p.id).join(' → ')+' | vx '+t.vx.toFixed(4)+' vy '+t.vy.toFixed(4)+' '+t.unit+' | RMS '+t.rms.toFixed(3)+' px',t.catalog?'SkyBoT comparison '+JSON.stringify(t.catalog):'Catalog comparison unavailable or not run')
  for(const c of candidates)rows.push([c.id,c.status,'frame '+(c.frame+1),'x '+c.x,'y '+c.y,c.snr.toFixed(2)+' sigma','shape '+(c.shape??'unavailable'),c.sky?JSON.stringify(c.sky):'No WCS'].join(' | '))
  download('ashes-orbit-review.txt',rows.join('\n'),'text/plain')
 }

@@ -1,8 +1,28 @@
-# Ashes Orbit 0.6
+# Ashes Orbit 0.7
 
 [Open the observation lab](https://eishal-web-dev.github.io/ashes-orbit/) · [Astropy archive](https://github.com/astropy/astropy-data/tree/gh-pages/tutorials/FITS-images) · [SkyBoT API](https://ssp.imcce.fr/webservices/skybot/api/conesearch/)
 
 Ashes Space Research's independent browser tool for screening astronomical images. No NASA or IASC affiliation. Open dist/index.html locally or serve dist with a static HTTP server. No build or account required.
+
+## Research dashboard in version 0.7
+
+Load **Pan-STARRS · 4 exposures**, then run detection. The dashboard shows 8 of 70 peaks linked into two tracks, both with possible catalog matches, and zero tracks in the follow-up queue. Select a bar to display its frame. Counts update when review decisions or catalog checks change. A linked track can be real even if the shape or source model scores it poorly.
+
+### Follow-up screening
+
+For imported images, check the MPC station and radius and run Match all tracks. Only a completed, current comparison with no common prediction can enter the follow-up queue. A track needs at least four timed, calibrated positions, RMS at most 0.8 px and source scores at least 0.5 at every position. These are heuristic thresholds. Failed checks, missing calibration and unchecked tracks are labeled separately. Changes to station or radius require a matching comparison. A catalog miss can reflect poor timing, astrometry, gaps in predictions or artifacts. Verify independently and follow your campaign procedures. The software never submits a discovery.
+
+### Experimental source model
+
+Run `node train-survey.js /path/to/files` with the same four original images used by the telescope test below. This regenerates dist/survey-model.js. A logistic classifier uses core and surrounding brightness relative to local background in 13×13 raw patches. Training used 63 patches centered on peaks within 1.2″ of Gaia stars and 63 nearby background patches from the first three exposures. Repeated stars are present in training. Background controls are offset by 32 pixels and exclude nearby detected peaks.
+
+The fourth exposure supplied eight different held-out stars and eight background controls. All 16 were classified correctly in this one field. The eight measured positions on the two known asteroid tracks also exceeded the threshold. These small checks do not measure asteroid detection accuracy or generalization to other instruments. Trails, saturation and faint sources can score poorly. The separate Shape column still uses the original synthetic residual classifier. No candidates are deleted by either model.
+
+### Local MPC observation drafts
+
+Open **Export MPC observations** in the dashboard. Choose a timed and calibrated track, verify the station in Known asteroid search, then verify detector mode and astrometric catalog. The demo has no exportable coordinates. The Pan-STARRS example uses F51, CCD and Gaia3 and is for practice only. For local observations, optionally enter the true submitter, measurer and telescope details to produce an observation block. This feature assumes a fixed ground station. It does not handle satellite, roving or occultation records.
+
+The download uses ADES 2022 XML and session-local track identifiers. It never assigns an official designation from the catalog. Each file is one track. Check ID uniqueness, observation rights, instrument details, time scale, exposure midpoint, field calibration, centroids and required metadata independently. Precision displayed is numeric formatting. Example outputs were checked locally against the [general and submission schemas](https://github.com/IAU-ADES/ADES-Master/tree/f4158f96a049b83dfcf848fa33eaac4391db9460/xsd). Schema checks do not guarantee MPC acceptance. See [MPC submission guidance](https://docs.minorplanetcenter.net/mpc-ops-docs/observations/ades-format/) and [field codes](https://docs.minorplanetcenter.net/mpc-ops-docs/observations/valid-ades-values/).
 
 ## Review tools in 0.6
 

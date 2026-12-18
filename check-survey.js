@@ -35,3 +35,10 @@ for(const [i,t] of tracks.entries()){
  assert.equal(matches[0].offsets.length,4)
  assert.ok(matches[0].offsets.every(d=>d<1))
 }
+const {sourceScore,sourceVector}=require('./dist/research')
+const surveyModel=require('./dist/survey-model')
+for(const t of tracks)for(const p of t.points){
+ const c=candidates.find(c=>c.id===p.id)
+ assert.ok(sourceScore(sourceVector(frames[c.frame],c.x,c.y),surveyModel)>=.5)
+}
+console.log('Passed source screening on eight positions in two known tracks')
