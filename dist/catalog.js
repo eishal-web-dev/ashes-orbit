@@ -11,7 +11,7 @@ function pointAt(x=Math.floor(frames[current].w/2),y=Math.floor(frames[current].
  $('dec').value=p?p.dec.toFixed(7):''
  $('utc').value=epoch(f)
  $('skyInfo').textContent=f.synthetic?'Simulated pixels have no sky position. Try the catalog example separately.':
- label+' · frame '+(current+1)+' · pixel ('+x+', '+y+') · '+(p?(p.approx?'Approximate TAN coordinates only. DSS plate distortion omitted.':'TAN coordinates from FITS. Click the image to change position.'):'No supported WCS. Enter independent J2000 coordinates manually.')+(f.minutes?' Midpoint assumes 65 minutes of exposure.':f.header?.['DATE-OBS']&&!f.header?.EXPTIME&&!f.header?.['DATE-AVG']?' Start time only. Correct to midpoint.':'')
+ label+' · frame '+(current+1)+' · pixel ('+x+', '+y+') · '+(p?(f.solution?'Guided TAN fit · '+f.solution.n+' stars · RMS '+f.solution.rms.toFixed(2)+' px':p.approx?'Approximate TAN coordinates only. DSS plate distortion omitted.':'TAN coordinates from FITS. Click the image to change position.'):'No supported WCS. Enter independent J2000 coordinates manually.')+(f.minutes?' Midpoint assumes 65 minutes of exposure.':f.header?.['DATE-OBS']&&!f.header?.EXPTIME&&!f.header?.['DATE-AVG']?' Start time only. Correct to midpoint.':'')
 }
 async function archive(isM13){
  archiveRequest?.abort()
@@ -92,4 +92,22 @@ $('cone').onsubmit=async e=>{
  }catch(err){if(!controller.signal.aborted||controller.signal.reason==='timeout')out.textContent='Lookup unavailable. Check the time and observatory code or retry later. No match decision was made.'}
  finally{clearTimeout(timeout);if(lookup===controller)$('search').disabled=false}
 }
+function applyFit(f,solution){
+ f.solution=solution
+ for(const c of candidates)if(frames[c.frame]===f)c.sky=position(f,c.x,c.y)
+ rebuild();draw();table();pointAt()
+ $('fitStatus').textContent=solution?'Frame '+(current+1)+' · '+solution.n+' stars · RMS '+solution.rms.toFixed(2)+' px. Fit residual only. Verify independently.':'Original header restored.'
+}
+$('solve').onclick=async()=>{
+ stop()
+ const f=frames[current],file=$('stars').files[0]
+ try{
+  if(!file&&f.name!=='HorseHead.fits')throw Error('Choose a star CSV or load the Horsehead FITS example.')
+  if(file?.size>2000000)throw Error('Use a CSV smaller than 2 MB.')
+  const csv=file?await file.text():horseStars
+  if(f!==frames[current])return
+  applyFit(f,{...refine(f,csv,position),source:file?.name||'Gaia DR3 Horsehead'})
+ }catch(e){$('fitStatus').textContent=e.message}
+}
+$('restore').onclick=()=>{stop();applyFit(frames[current],null)}
 setSession(frames,true)

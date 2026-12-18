@@ -58,6 +58,7 @@ function measureSequence(frames,sigma,align,engine){
  if(frames.length===3){
   const back=engine.detect([frames[2],frames[0]],sigma,align)
   const extra=back.candidates.map((p,i)=>({...p,frame:0,id:'R-'+String(i+1).padStart(3,'0')}))
+  result.reverseShift=back.shifts[1]
   result.candidates.push(...extra)
  }
  return result

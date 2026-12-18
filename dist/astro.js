@@ -1,6 +1,6 @@
 // Equatorial TAN projection. Display pixels start at the upper left.
 function position(f,x,y){
- const h=f.header
+ const h=f.solution?.header||f.header
  if(!h||x<0||y<0||x>=f.w||y>=f.h)return null
  const n=(key,fallback=NaN)=>h[key]==null?fallback:Number(h[key].replace(/[dD]/,'E'))
  if(h.CTYPE1!=='RA---TAN'||h.CTYPE2!=='DEC--TAN'||[1,2].some(i=>!/^deg$/i.test(h['CUNIT'+i]||'deg'))||
