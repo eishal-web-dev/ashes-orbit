@@ -1,8 +1,16 @@
-# Ashes Orbit 0.7
+# Ashes Orbit 0.8
 
 [Open the observation lab](https://eishal-web-dev.github.io/ashes-orbit/) · [Astropy archive](https://github.com/astropy/astropy-data/tree/gh-pages/tutorials/FITS-images) · [SkyBoT API](https://ssp.imcce.fr/webservices/skybot/api/conesearch/)
 
 Ashes Space Research's independent browser tool for screening astronomical images. No NASA or IASC affiliation. Open dist/index.html locally or serve dist with a static HTTP server. No build or account required.
+
+## Resume an observation in 0.8
+
+Expand **Saved sessions** in the lab, name the observation and choose **Save a copy**. Each save creates a separate checkpoint. Resume from the same browser profile and site. This replaces the current workspace after confirmation. Delete removes the saved copy only.
+
+Images, headers, fitted solutions, detection results, review decisions and viewer settings stay in browser storage. Live comparisons and submitter details are excluded. Repeat live checks after resuming. The bundled field can still use its reference snapshot. Keep original files separately. Browser storage has limits and can be cleared. Use a private device and a dedicated local server for sensitive observations because pages on the same origin share storage.
+
+For the browser regression check, serve with `python -m http.server 8012 --directory dist` and run `python tests/session.py` with Python Playwright and its Chromium installed.
 
 ## Research dashboard in version 0.7
 
