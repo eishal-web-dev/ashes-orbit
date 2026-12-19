@@ -30,3 +30,9 @@
 .pad7 details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.pad7 summary{cursor:pointer;font-weight:600}
 .fields7{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.fields7 label{display:grid;gap:5px;flex:1 1 135px}.fields7 input,.fields7 select{min-width:0;width:100%;color:#e2efff;background:#091929;border:1px solid #344e67;border-radius:7px;padding:9px}
 #xmlSave{margin:10px 6px 0 0}#xmlSave:disabled{opacity:.45}
+
+.savedLab{margin:12px 0;color:#acc0d1;font-size:13px;line-height:1.5}
+.savedLab summary{color:#7ee4d3;cursor:pointer;font-weight:600}
+.savedLab>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0}
+.savedLab input,.savedLab select{background:#0c1726;color:#e5f2ff;border:1px solid #30445a;border-radius:7px;padding:9px;min-width:0;flex:1 1 180px;max-width:100%}
+.savedLab #saveStatus{color:#ffce79;overflow-wrap:anywhere}
